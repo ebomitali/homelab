@@ -13,7 +13,7 @@ services:
     container_name: n8n
     restart: unless-stopped
     env_file:
-      - stacks.env
+      - stack.env
     environment:
       - TZ=Europe/Rome
       - GENERIC_TIMEZONE=Europe/Rome

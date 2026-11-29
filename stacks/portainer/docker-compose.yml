@@ -8,9 +8,10 @@ services:
     environment:
       - TZ=Europe/Rome
     command: -H unix:///var/run/docker.sock
+    # DATA_ROOT: cartella `data/` dell'host (path assoluto, come per Traefik e AdGuard).
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
-      - ../../data/portainer:/data
+      - ${DATA_ROOT:?impostare DATA_ROOT}/portainer:/data
     networks:
       - homelab
     labels:

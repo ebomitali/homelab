@@ -3,17 +3,20 @@
 # Differenze rispetto al comando: nessuna porta pubblicata (accesso solo via Traefik),
 # dati in una cartella dell'host (data/n8n, come per gli altri stack), immagine con versione fissa.
 #
-# Interfaccia: https://n8n.${DOMAIN} (via Traefik; DOMAIN e DATA_ROOT nel .env dello stack)
+# Interfaccia: https://n8n.${DOMAIN} (via Traefik)
+# Variabili: in Portainer lo stack non legge il file .env (gira dalla sua copia interna),
+# quindi N8N_VERSION, DOMAIN, DATA_ROOT, N8N_EDITOR_BASE_URL e N8N_WEBHOOK_URL vanno
+# inserite nella sezione "Environment variables" dello stack (valori in stacks/n8n/.env).
 services:
   n8n:
     image: docker.n8n.io/n8nio/n8n:${N8N_VERSION:?impostare N8N_VERSION}
     container_name: n8n
     restart: unless-stopped
-    env_file: .env
     environment:
       - TZ=Europe/Rome
       - GENERIC_TIMEZONE=Europe/Rome
-    # DATA_ROOT: cartella `data/` dell'host (path assoluto, come per AdGuard).
+      - N8N_EDITOR_BASE_URL=${N8N_EDITOR_BASE_URL:?impostare N8N_EDITOR_BASE_URL}
+      - WEBHOOK_URL=${N8N_WEBHOOK_URL:?impostare N8N_WEBHOOK_URL}
     # Il container gira come utente `node` (uid 1000): la cartella deve essere sua.
     volumes:
       - ${DATA_ROOT:?impostare DATA_ROOT}/n8n:/home/node/.n8n

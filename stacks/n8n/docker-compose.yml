@@ -11,8 +11,8 @@ services:
     image: docker.n8n.io/n8nio/n8n:2.49.8
     container_name: n8n
     restart: unless-stopped
+    # Portainer does not honor env_file clause
     environment:
-
       - DATA_ROOT=${DATA_ROOT}
       - DOMAIN=${DOMAIN}
       - GENERIC_TIMEZONE=${GENERIC_TIMEZONE}

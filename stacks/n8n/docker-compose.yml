@@ -16,8 +16,6 @@ services:
     environment:
       - TZ=Europe/Rome
       - GENERIC_TIMEZONE=Europe/Rome
-      - N8N_EDITOR_BASE_URL=${N8N_EDITOR_BASE_URL:?impostare N8N_EDITOR_BASE_URL}
-      - WEBHOOK_URL=${N8N_WEBHOOK_URL:?impostare N8N_WEBHOOK_URL}
     # Il container gira come utente `node` (uid 1000): la cartella deve essere sua.
     volumes:
       - ${DATA_ROOT:?impostare DATA_ROOT}/n8n:/home/node/.n8n

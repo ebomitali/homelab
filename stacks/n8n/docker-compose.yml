@@ -9,7 +9,7 @@
 # inserite nella sezione "Environment variables" dello stack (valori in stacks/n8n/.env).
 services:
   n8n:
-    image: docker.n8n.io/n8nio/n8n:${N8N_VERSION:?impostare N8N_VERSION}
+    image: docker.n8n.io/n8nio/n8n:2.49.8
     container_name: n8n
     restart: unless-stopped
     env_file: .env

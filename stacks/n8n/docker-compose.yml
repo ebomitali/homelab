@@ -3,28 +3,27 @@
 # Differenze rispetto al comando: nessuna porta pubblicata (accesso solo via Traefik),
 # dati in una cartella dell'host (data/n8n, come per gli altri stack), immagine con versione fissa.
 #
-# Interfaccia: https://n8n.${DOMAIN} (via Traefik)
-# Variabili: in Portainer lo stack non legge il file .env (gira dalla sua copia interna),
-# quindi N8N_VERSION, DOMAIN, DATA_ROOT, N8N_EDITOR_BASE_URL e N8N_WEBHOOK_URL vanno
-# inserite nella sezione "Environment variables" dello stack (valori in stacks/n8n/.env).
+# Interfaccia: https://n8n.home.zebco.it (via Traefik)
+# Valori inseriti direttamente nel file (non segreti): versione immagine, dominio,
+# cartella dati dell'host e URL pubblici di n8n. Portainer non legge il file .env dello stack.
 services:
   n8n:
     image: docker.n8n.io/n8nio/n8n:2.49.8
     container_name: n8n
     restart: unless-stopped
-    env_file:
-      - stack.env
     environment:
       - TZ=Europe/Rome
       - GENERIC_TIMEZONE=Europe/Rome
+      - N8N_EDITOR_BASE_URL=https://n8n.home.zebco.it
+      - WEBHOOK_URL=https://n8n.home.zebco.it/
     # Il container gira come utente `node` (uid 1000): la cartella deve essere sua.
     volumes:
-      - ${DATA_ROOT:?impostare DATA_ROOT}/n8n:/home/node/.n8n
+      - /srv/homelab/data/n8n:/home/node/.n8n
     networks:
       - homelab
     labels:
       - traefik.enable=true
-      - traefik.http.routers.n8n.rule=Host(`n8n.${DOMAIN:?impostare DOMAIN}`)
+      - traefik.http.routers.n8n.rule=Host(`n8n.home.zebco.it`)
       - traefik.http.routers.n8n.entrypoints=websecure
       - traefik.http.routers.n8n.tls=true
       - traefik.http.services.n8n.loadbalancer.server.port=5678

@@ -1,0 +1,20 @@
+# Prometheus: scrape delle metriche dello stack.
+# Target raggiungibili per nome di servizio sulla rete homelab.
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  # Metriche dell'host (RAM, CPU, disco) da node-exporter.
+  - job_name: node
+    static_configs:
+      - targets: ["node-exporter:9100"]
+
+  # Metriche per container (n8n, ecc.) da cAdvisor (stack stacks/cadvisor).
+  - job_name: cadvisor
+    static_configs:
+      - targets: ["cadvisor:8080"]

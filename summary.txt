@@ -1,0 +1,10 @@
+Aggiungi AdGuard Home come nuovo stack, con l'interfaccia su
+adguard.home.zebco.it. Al primo avvio la configurazione guidata gira sulla
+porta 3000: falla raggiungere da adguard.home.zebco.it.
+
+Poi:
+1. fai commit e push
+2. usa l'API di Portainer (URL e chiave nel .env) per creare lo stack
+   direttamente dal repo git. Se il repo è privato, prima dimmi come
+   creare un token GitHub di sola lettura: lo metto io nel .env
+3. verifica che adguard.home.zebco.it risponda e guidami nella

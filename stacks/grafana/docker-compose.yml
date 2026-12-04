@@ -1,0 +1,98 @@
+# Grafana: dashboard per metriche e log dell'homelab.
+# Interfaccia: https://grafana.${DOMAIN} (via Traefik; DOMAIN nel .env dello stack)
+#
+# Componenti (tutti sulla rete homelab, nessuna porta pubblicata sull'host):
+#   grafana        -> dashboard; unico servizio esposto via Traefik
+#   prometheus     -> raccoglie le metriche (scrape di node-exporter e di sé stesso)
+#   node-exporter  -> metriche dell'host (RAM, CPU, disco, rete)
+#   loki           -> archivio dei log
+#   alloy          -> legge /var/log dell'host e spedisce i log a loki
+#
+# Configurazione versionata in git: prometheus.yml, config.alloy, provisioning/.
+# Dati (volumi) in data/grafana, data/prometheus, data/loki, data/alloy.
+# Segreti e variabili: solo nel .env dello stack (vedi .env.example).
+services:
+  grafana:
+    image: grafana/grafana:13.0.14
+    container_name: grafana
+    restart: unless-stopped
+    environment:
+      - TZ=Europe/Rome
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD:?impostare GRAFANA_ADMIN_PASSWORD}
+      - GF_SERVER_ROOT_URL=https://grafana.${DOMAIN:?impostare DOMAIN}
+      - GF_USERS_ALLOW_SIGN_UP=false
+      - GF_ANALYTICS_REPORTING_ENABLED=false
+      - GF_ANALYTICS_CHECK_FOR_UPDATES=false
+    # DATA_ROOT: cartella `data/` dell'host (path assoluto, come per gli altri stack).
+    # provisioning/: datasource (Prometheus, Loki) e dashboard, caricati all'avvio.
+    volumes:
+      - ${DATA_ROOT:?impostare DATA_ROOT}/grafana:/var/lib/grafana
+      - ./provisioning:/etc/grafana/provisioning:ro
+    depends_on:
+      - prometheus
+      - loki
+    networks:
+      - homelab
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.grafana.rule=Host(`grafana.${DOMAIN:?impostare DOMAIN}`)
+      - traefik.http.routers.grafana.entrypoints=websecure
+      - traefik.http.routers.grafana.tls=true
+      - traefik.http.services.grafana.loadbalancer.server.port=3000
+
+  prometheus:
+    image: prom/prometheus:v3.16.0
+    container_name: prometheus
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=30d
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ${DATA_ROOT:?impostare DATA_ROOT}/prometheus:/prometheus
+    networks:
+      - homelab
+
+  node-exporter:
+    image: prom/node-exporter:v1.13.1
+    container_name: node-exporter
+    restart: unless-stopped
+    # Il filesystem dell'host è montato in sola lettura su /host: le metriche
+    # (es. /proc/meminfo) restano quelle dell'host, non del container.
+    command:
+      - --path.rootfs=/host
+    volumes:
+      - /:/host:ro,rslave
+    networks:
+      - homelab
+
+  loki:
+    image: grafana/loki:3.7.11
+    container_name: loki
+    restart: unless-stopped
+    command: -config.file=/etc/loki/local-config.yaml
+    volumes:
+      - ${DATA_ROOT:?impostare DATA_ROOT}/loki:/loki
+    networks:
+      - homelab
+
+  alloy:
+    image: grafana/alloy:v1.22.0
+    container_name: alloy
+    restart: unless-stopped
+    # Posizioni di lettura dei file di log: in data/alloy, così dopo un riavvio
+    # non vengono reinviati tutti i log già spediti.
+    command: run /etc/alloy/config.alloy --storage.path=/var/lib/alloy/data
+    volumes:
+      - ./config.alloy:/etc/alloy/config.alloy:ro
+      - /var/log:/var/log:ro
+      - ${DATA_ROOT:?impostare DATA_ROOT}/alloy:/var/lib/alloy/data
+    depends_on:
+      - loki
+    networks:
+      - homelab
+
+networks:
+  homelab:
+    external: true

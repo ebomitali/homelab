@@ -1,0 +1,25 @@
+# cAdvisor: memoria, CPU e rete per ogni container Docker dell'host.
+# Metriche esposte su http://cadvisor:8080/metrics, solo sulla rete homelab (Prometheus le legge).
+# Nessuna porta pubblicata sull'host e nessuna interfaccia web esposta via Traefik.
+# Dettagli delle scelte (mount, socket, flag): vedi README.md in questa cartella.
+services:
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:v0.55.1
+    container_name: cadvisor
+    restart: unless-stopped
+    command:
+      - --docker_only=true
+      - --housekeeping_interval=30s
+      - --store_container_labels=false
+    volumes:
+      - /:/rootfs:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /run/containerd/containerd.sock:/run/containerd/containerd.sock:ro
+    networks:
+      - homelab
+
+networks:
+  homelab:
+    external: true

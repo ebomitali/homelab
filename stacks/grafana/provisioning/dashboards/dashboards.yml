@@ -1,0 +1,12 @@
+# Carica le dashboard JSON presenti in questa cartella (montata in /etc/grafana/provisioning/dashboards).
+apiVersion: 1
+
+providers:
+  - name: homelab
+    orgId: 1
+    folder: Homelab
+    type: file
+    disableDeletion: true
+    allowUiUpdates: false
+    options:
+      path: /etc/grafana/provisioning/dashboards

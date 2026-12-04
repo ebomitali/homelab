@@ -1,8 +1,17 @@
-# Certificato TLS per Traefik (provider file).
-# Copia questo file in `${DATA_ROOT}/traefik/dynamic/tls.yml` e crea i certificati
-# con mkcert nella cartella `${DATA_ROOT}/traefik/certs/` (vedi CLAUDE.md, sezione TLS).
+# Certificati TLS per Traefik (provider file).
+# Copia questo file in `${DATA_ROOT}/traefik/dynamic/tls.yml`.
+# Un certificato leaf per ogni servizio, creati con mkcert in `${DATA_ROOT}/traefik/certs/`
+# come `<servizio>.${DOMAIN}.pem` (catena completa) e `<servizio>.${DOMAIN}-key.pem` (chiave).
 # I percorsi sono quelli VISTI DAL CONTAINER Traefik (montaggio /certs).
 tls:
   certificates:
-    - certFile: /certs/home.zebco.it.pem
-      keyFile: /certs/home.zebco.it-key.pem
+    - certFile: /certs/traefik.home.zebco.it.pem
+      keyFile: /certs/traefik.home.zebco.it-key.pem
+    - certFile: /certs/portainer.home.zebco.it.pem
+      keyFile: /certs/portainer.home.zebco.it-key.pem
+    - certFile: /certs/adguard.home.zebco.it.pem
+      keyFile: /certs/adguard.home.zebco.it-key.pem
+    - certFile: /certs/n8n.home.zebco.it.pem
+      keyFile: /certs/n8n.home.zebco.it-key.pem
+    - certFile: /certs/grafana.home.zebco.it.pem
+      keyFile: /certs/grafana.home.zebco.it-key.pem

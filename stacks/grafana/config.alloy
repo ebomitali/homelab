@@ -1,0 +1,23 @@
+// Alloy: legge i file di log dell'host (/var/log montato in sola lettura)
+// e li spedisce a Loki sulla rete homelab.
+
+local.file_match "varlog" {
+  path_targets = [
+    {
+      "__path__" = "/var/log/*.log",
+      "job"      = "varlog",
+      "host"     = "homelab",
+    },
+  ]
+}
+
+loki.source.file "varlog" {
+  targets    = local.file_match.varlog.targets
+  forward_to = [loki.write.default.receiver]
+}
+
+loki.write "default" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}

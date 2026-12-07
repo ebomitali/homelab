@@ -23,6 +23,7 @@ services:
     # Il container gira come utente `node` (uid 1000): la cartella deve essere sua.
     volumes:
       - /srv/homelab/data/n8n:/home/node/.n8n
+      - /srv/autocopy/incoming:/home/node/incoming
     networks:
       - homelab
     labels:

@@ -19,7 +19,7 @@ services:
       - N8N_EDITOR_BASE_URL=${N8N_EDITOR_BASE_URL}
       - NODE_FUNCTION_ALLOW_BUILTIN=fs
       - TZ=${TZ}
-      - WEBHOOK_URL=${N8N_WEBHOOK_URL}
+      - N8N_WEBHOOK_URL=${N8N_WEBHOOK_URL}
     # Il container gira come utente `node` (uid 1000): la cartella deve essere sua.
     volumes:
       - /srv/homelab/data/n8n:/home/node/.n8n

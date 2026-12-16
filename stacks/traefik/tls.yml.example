@@ -15,3 +15,5 @@ tls:
       keyFile: /certs/n8n.home.zebco.it-key.pem
     - certFile: /certs/grafana.home.zebco.it.pem
       keyFile: /certs/grafana.home.zebco.it-key.pem
+    - certFile: /certs/nod.home.zebco.it.pem
+      keyFile: /certs/nod.home.zebco.it-key.pem

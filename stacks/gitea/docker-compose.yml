@@ -1,0 +1,81 @@
+# Gitea: server Git self-hosted con PostgreSQL.
+# Interfaccia: https://gitea.${DOMAIN} (via Traefik; DOMAIN nel .env dello stack)
+#
+# Avvio da riga di comando, dentro la cartella dello stack (NON da Portainer):
+#   cd stacks/gitea && docker compose up -d
+# Lo stack risulta "external" in Portainer: è atteso (vedi CLAUDE.md, container di bootstrap).
+#
+# Rete: gitea sta su `homelab` (Traefik lo raggiunge) e su `backend` (interna).
+# PostgreSQL sta solo su `backend`: non è raggiungibile da Traefik né dall'host.
+# Nessuna porta pubblicata sull'host. SSH disabilitato (non esposto).
+#
+# Dati in ${DATA_ROOT}/gitea/* (cartella data/gitea, come gli altri stack).
+# Primo avvio: nessuna procedura guidata (INSTALL_LOCK), vedi README/.env.example
+# per la creazione dell'utente amministratore.
+services:
+  gitea:
+    image: gitea/gitea:28.4.0
+    container_name: gitea
+    restart: unless-stopped
+    environment:
+      - TZ=${TZ:-Europe/Rome}
+      # UID/GID con cui gira Gitea: la cartella dati deve appartenere a questo utente.
+      - USER_UID=1000
+      - USER_GID=1000
+      # Database PostgreSQL (servizio `postgres` sotto).
+      - GITEA__database__DB_TYPE=postgres
+      - GITEA__database__HOST=postgres:5432
+      - GITEA__database__NAME=gitea
+      - GITEA__database__USER=gitea
+      - GITEA__database__PASSWD=${GITEA_POSTGRES_PASSWORD:?impostare GITEA_POSTGRES_PASSWORD}
+      - GITEA__database__SSL_MODE=disable
+      # Server: dominio pubblico dietro Traefik in HTTPS, SSH non esposto.
+      - GITEA__server__DOMAIN=gitea.${DOMAIN:?impostare DOMAIN}
+      - GITEA__server__ROOT_URL=https://gitea.${DOMAIN}/
+      - GITEA__server__DISABLE_SSH=true
+      # Segreti di Gitea: impostati qui, quindi la procedura guidata è saltata.
+      - GITEA__security__INSTALL_LOCK=true
+      - GITEA__security__SECRET_KEY=${GITEA_SECRET_KEY:?impostare GITEA_SECRET_KEY}
+      - GITEA__security__INTERNAL_TOKEN=${GITEA_INTERNAL_TOKEN:?impostare GITEA_INTERNAL_TOKEN}
+      # Registrazione chiusa: gli utenti li crea l'amministratore.
+      - GITEA__service__DISABLE_REGISTRATION=true
+    # DATA_ROOT: cartella `data/` dell'host (path assoluto, come per gli altri stack).
+    volumes:
+      - ${DATA_ROOT:?impostare DATA_ROOT}/gitea/data:/data
+    networks:
+      - homelab
+      - backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.gitea.rule=Host(`gitea.${DOMAIN:?impostare DOMAIN}`)
+      - traefik.http.routers.gitea.entrypoints=websecure
+      - traefik.http.routers.gitea.tls=true
+      - traefik.http.services.gitea.loadbalancer.server.port=3000
+
+  postgres:
+    image: postgres:17.12-alpine
+    container_name: gitea-postgres
+    restart: unless-stopped
+    environment:
+      - TZ=${TZ:-Europe/Rome}
+      - POSTGRES_USER=gitea
+      - POSTGRES_PASSWORD=${GITEA_POSTGRES_PASSWORD:?impostare GITEA_POSTGRES_PASSWORD}
+      - POSTGRES_DB=gitea
+    volumes:
+      - ${DATA_ROOT:?impostare DATA_ROOT}/gitea/postgres:/var/lib/postgresql/data
+    networks:
+      - backend
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U gitea -d gitea']
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+networks:
+  homelab:
+    external: true
+  backend:
+    internal: true

@@ -55,3 +55,7 @@ Queste regole valgono per ogni modifica al repository.
 - Nessun segreto nei file versionati (`docker-compose.yml`, `CLAUDE.md`, script, ecc.).
 - `.env.example` documenta le variabili richieste, senza valori reali.
 - I file `.env` sono in `.gitignore`.
+
+## Chiarimenti
+
+Se non è chiaro, non inventare, domanda prima di rispondere

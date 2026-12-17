@@ -14,7 +14,7 @@ scrape_configs:
     static_configs:
       - targets: ["node-exporter:9100"]
 
-  # Metriche per container (n8n, ecc.) da cAdvisor (stack stacks/cadvisor).
+  # Metriche per container (n8n, ecc.) da cadvisor (servizio di questo stack).
   - job_name: cadvisor
     static_configs:
       - targets: ["cadvisor:8080"]

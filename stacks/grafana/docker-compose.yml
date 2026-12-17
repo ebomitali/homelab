@@ -3,14 +3,17 @@
 #
 # Componenti (tutti sulla rete homelab, nessuna porta pubblicata sull'host):
 #   grafana        -> dashboard; unico servizio esposto via Traefik
-#   prometheus     -> raccoglie le metriche (scrape di node-exporter e di sé stesso)
+#   prometheus     -> raccoglie le metriche (scrape di node-exporter, cadvisor e di sé stesso)
 #   node-exporter  -> metriche dell'host (RAM, CPU, disco, rete)
+#   cadvisor       -> metriche per container (memoria, CPU, rete); solo per Prometheus
 #   loki           -> archivio dei log
 #   alloy          -> legge /var/log dell'host e spedisce i log a loki
 #
 # Configurazione versionata in git: prometheus.yml, config.alloy, provisioning/.
 # Dati (volumi) in data/grafana, data/prometheus, data/loki, data/alloy.
+# cadvisor non ha dati su disco.
 # Segreti e variabili: solo nel .env dello stack (vedi .env.example).
+# Documentazione di ogni container: README.md in questa cartella.
 services:
   grafana:
     image: grafana/grafana:13.0.14
@@ -64,6 +67,25 @@ services:
       - --path.rootfs=/host
     volumes:
       - /:/host:ro,rslave
+    networks:
+      - homelab
+
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:v0.55.1
+    container_name: cadvisor
+    restart: unless-stopped
+    # Solo container Docker (--docker_only): per l'host ci sono già le metriche di node-exporter.
+    # Nessun volume dati: le statistiche vivono in memoria. Nessuna porta pubblicata, nessuna label Traefik.
+    command:
+      - --docker_only=true
+      - --housekeeping_interval=30s
+      - --store_container_labels=false
+    volumes:
+      - /:/rootfs:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /run/containerd/containerd.sock:/run/containerd/containerd.sock:ro
     networks:
       - homelab
 
